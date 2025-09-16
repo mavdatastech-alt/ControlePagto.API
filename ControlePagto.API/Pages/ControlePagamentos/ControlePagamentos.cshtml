@@ -1,0 +1,126 @@
+﻿@page "/ControlePagamentos"
+@model ControlePagto.API.Pages.ControlePagamentos.ControlePagamentosModel
+@{
+    ViewData["Title"] = "Controle de Pagamentos";
+}
+
+<style>
+    .orders-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .order-card {
+        position: relative;
+        width: 100%;
+        max-width: 760px;
+        border: 1px solid #e6e6e6;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        background: #fff;
+    }
+
+    .order-header {
+        margin-bottom: 8px;
+    }
+
+    .status-box {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 6px;
+        color: #fff;
+    }
+
+    .status.aprovado {
+        background-color: #0d6efd;
+    }
+
+    .status.cancelado {
+        background-color: #dc3545;
+    }
+
+    .status.outros {
+        background-color: #c39bd3;
+    }
+    /* lilás */
+
+    .order-field {
+        margin: 6px 0;
+    }
+
+    .label {
+        font-weight: 600;
+        margin-right: 8px;
+    }
+
+    .linha-dupla {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .descricao-direita {
+        text-align: right;
+        margin-top: 12px;
+        color: black;
+    }
+
+    h1 {
+        text-align: center;
+        margin-top: 12px;
+        margin-bottom: 12px;
+    }
+</style>
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="orders-container">
+    @if (Model.ListaPagamentos == null || !Model.ListaPagamentos.Any())
+    {
+        <p>Nenhum pedido encontrado.</p>
+    }
+    else
+    {
+        foreach (var item in Model.ListaPagamentos)
+        {
+            var statusClass = item.StatusPedido.ToUpper() switch
+            {
+                "APROVADO" => "aprovado",
+                "CANCELADO" => "cancelado",
+                _ => "outros"
+            };
+
+            <div class="order-card">
+                <span class="status-box status @statusClass">@item.StatusPedido.ToUpper()</span>
+
+                <div class="order-header">
+                    <div>
+                        <strong>Pedido:</strong> @item.NumeroPedido
+                        <span style="margin-left:20px;"><strong>Data:</strong> @item.DataPedido.ToString("dd/MM/yyyy")</span>
+                    </div>
+                </div>
+
+                <div class="order-field">
+                    <span class="label">Cliente:</span> @item.ClienteNome
+                    <span style="margin-left:20px;"><strong>Cpf:</strong> @item.ClienteCpf</span>
+                </div>
+
+                <div class="order-field linha-dupla">
+                    <div><span class="label">Valor Pedido:</span> @item.ValorPedido.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"))</div>
+                    <div><span class="label">Valor Pago:</span> @item.ValorPagamento.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"))</div>
+                </div>
+
+                <div class="order-field descricao-direita">
+                    <small>@item.StatusDescricao</small>
+                </div>
+            </div>
+        }
+    }
+</div>
